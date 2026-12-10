@@ -606,13 +606,25 @@ MT5700M 模组只有一个主控制 AT 串口（PC UI）。QModem 与本插件�
 
 </details>
 
+<details>
+<summary><b>4. 为什么安装后 LuCI 里看不到菜单，手动输入地址也报错？</b></summary>
+
+插件是纯 ucode：菜单由 `menu.d/*.json` 经 `dispatcher.uc` 渲染，RPC 由 `rpcd/ucode/mt5700.uc` 注册。宿主 LuCI 没有 ucode 运行时（仅 Lua 的旧版或二次定制固件），或 rpcd 未重载、菜单缓存未清，都会导致菜单不显示。
+
+1. 自查：`opkg list-installed | grep -E 'rpcd-mod-ucode|ucode'`（`apk` 用 `apk info`）、`ubus list | grep mt5700`；
+2. 缺依赖按软件源包名补装，再执行 `/etc/init.d/rpcd restart` 与 `rm -f /tmp/luci-indexcache.* /tmp/luci-modulecache/*`；
+3. 仅 Lua 架构的固件补包也无法渲染 `menu.d`，请升级固件或换用 OpenWrt / ImmortalWrt 主线（23.05+）。插件只兼容 ucode，不兼容 Lua。
+
+</details>
+
 ---
 
 ## 📄 许可证与开源声明
 
 本项目遵循 **GNU General Public License v3.0 (GPL-3.0-only)** 开源协议发布，完整条款见根目录 [`LICENSE`](LICENSE)。
 
-### 角色素材与知识产权声明
+<details>
+<summary><b>角色素材与知识产权声明</b></summary>
 
 本项目界面引用了**两部不同作品**的角色形象，均不在 GPL-3.0-only 授权范围内：
 
@@ -626,13 +638,21 @@ MT5700M 模组只有一个主控制 AT 串口（PC UI）。QModem 与本插件�
 - **保留决定与分发风险**：按维护者决定，上述素材继续保留在界面与安装包内作装饰用途。这不是权利人的授权，也不能仅凭素材与 GPL 代码同包分发就断言其属于 GPLv3 所称的独立聚合。安装包会附带 `ARTWORK-NOTICE.txt` 说明权利归属；若权利人提出异议，将移除或替换。
 - **完整清单**：逐文件尺寸与 SHA-256 指纹、角色识别依据、图稿性质、授权状态与处置要求见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) 第 2 节。背景图为二次创作插画，绘师与原始出处未在仓库内留存，角色身份识别未经权利人确认。
 
-### 第三方软件依赖与许可证
+</details>
+
+<details>
+<summary><b>第三方软件依赖与许可证</b></summary>
 
 Rust 后端依赖各自保留上游许可证。正式 APK / IPK 会附带逐项依赖清单及许可证全文，安装后位于 `/usr/share/licenses/luci-app-mt5700/RUST-DEPENDENCIES.md`；同一目录还包含项目 GPL-3.0 全文、角色素材声明 `ARTWORK-NOTICE.txt`，以及 Mozilla CA 根证书数据所用的 `CDLA-Permissive-2.0` 完整协议。项目代码的 GPL-3.0-only 不会覆盖第三方依赖或角色素材。更多细节见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
 
-### 商标与指称使用
+</details>
+
+<details>
+<summary><b>商标与指称使用</b></summary>
 
 `OpenWrt`、`ImmortalWrt`、`LuCI`、`MT5700M` 等商标与标识均归各自权利人所有。本仓库中对相关名称的引用仅用于客观指示运行平台、系统组件及硬件型号，不代表任何形式的官方背书或授权合作。
+
+</details>
 
 ### 项目版权与维护
 
